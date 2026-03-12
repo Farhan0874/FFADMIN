@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F&F Owner Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d0d0f;--surface:#16161a;--surface2:#1e1e24;--border:#2a2a35;
+  --text:#f0f0f5;--muted:#7a7a90;
+  --accent:#c084fc;--accent2:#f59e0b;
+  --green:#06d6a0;--red:#ef233c;--blue:#38bdf8;--purple:#a855f7;--orange:#fb923c;
+  --grad:linear-gradient(135deg,#c084fc22,#f59e0b11);
+}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh}
+
+/* ── LOGIN ── */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:radial-gradient(ellipse at 30% 40%,#c084fc18,transparent 60%),radial-gradient(ellipse at 70% 70%,#f59e0b10,transparent 60%),var(--bg)}
+.login-card{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:48px 44px;width:100%;max-width:420px;text-align:center}
+.login-logo{font-family:'Bebas Neue';font-size:36px;letter-spacing:3px;margin-bottom:4px}
+.login-logo span{color:var(--accent2)}
+.login-sub{color:var(--muted);font-size:13px;font-weight:700;margin-bottom:36px;letter-spacing:2px;text-transform:uppercase}
+.login-card input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:13px 16px;color:var(--text);font-family:'Nunito';font-size:14px;font-weight:700;margin-bottom:14px;outline:none;transition:.2s}
+.login-card input:focus{border-color:var(--accent)}
+.login-btn{width:100%;background:var(--accent);border:none;border-radius:10px;padding:14px;color:#fff;font-family:'Nunito';font-size:15px;font-weight:900;cursor:pointer;transition:.2s;margin-top:6px}
+.login-btn:hover{background:#a855f7}
+.login-err{color:var(--red);font-size:12px;font-weight:800;margin-top:10px;display:none}
+
+/* ── MAIN APP ── */
+#app{display:none}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--surface);border-bottom:1.5px solid var(--border);padding:0 24px;height:58px;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:'Bebas Neue';font-size:22px;letter-spacing:2px;margin-right:32px;white-space:nowrap}
+.topbar-logo span{color:var(--accent2)}
+.nav-tabs{display:flex;gap:2px;flex:1;overflow-x:auto}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:8px 14px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'Nunito';font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;transition:.15s}
+.nav-tab:hover{color:var(--text);background:var(--surface2)}
+.nav-tab.active{background:var(--accent)22;color:var(--accent);border:1.5px solid var(--accent)44}
+.topbar-right{display:flex;align-items:center;gap:10px;margin-left:16px}
+.sync-badge{padding:5px 12px;border-radius:8px;font-size:11px;font-weight:900;border:1.5px solid var(--green)44;background:var(--green)11;color:var(--green);cursor:pointer;white-space:nowrap}
+.sync-badge.syncing{border-color:var(--accent2)44;background:var(--accent2)11;color:var(--accent2)}
+.logout-btn{padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:'Nunito';font-weight:800;font-size:12px;cursor:pointer}
+.logout-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── VIEWS ── */
+.view{display:none;padding:24px;max-width:1400px;margin:0 auto}
+.view.active{display:block}
+
+/* ── PERIOD BAR ── */
+.period-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px}
+.period-btn{padding:6px 14px;border-radius:7px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-weight:800;font-size:12px;cursor:pointer;font-family:'Nunito';transition:.15s}
+.period-btn.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.period-btn:hover:not(.active){border-color:var(--purple);color:var(--purple)}
+.date-input{background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-family:'Nunito';font-size:12px;font-weight:700}
+.apply-btn{padding:6px 14px;border-radius:7px;border:none;background:var(--purple);color:#fff;font-family:'Nunito';font-weight:800;font-size:12px;cursor:pointer}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px 24px}
+.stat-label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.stat-val{font-family:'Bebas Neue';font-size:32px;letter-spacing:1px}
+.stat-val.green{color:var(--green)}
+.stat-val.red{color:var(--red)}
+.stat-val.amber{color:var(--accent2)}
+.stat-val.blue{color:var(--blue)}
+.stat-val.purple{color:var(--purple)}
+
+/* ── BILLS LIST ── */
+.bills-list{display:flex;flex-direction:column;gap:12px}
+.bill-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;transition:.15s}
+.bill-card:hover{border-color:var(--accent)55}
+.bill-header{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.bill-no{font-family:'Bebas Neue';font-size:22px;color:var(--accent2)}
+.tag{font-size:10px;font-weight:900;padding:3px 9px;border-radius:6px}
+.tag-dinein{background:var(--accent)22;border:1.5px solid var(--accent);color:var(--accent)}
+.tag-takeaway{background:var(--blue)22;border:1.5px solid var(--blue);color:var(--blue)}
+.tag-delivery{background:var(--purple)22;border:1.5px solid var(--purple);color:var(--purple)}
+.tag-cancelled{background:var(--red)22;border:1.5px solid var(--red);color:var(--red)}
+.tag-table{background:var(--accent)dd;color:#fff}
+.bill-time{font-size:12px;font-weight:800;text-align:right;color:var(--muted)}
+.bill-items{padding:8px 16px;font-size:13px;color:var(--muted);font-weight:700;border-top:1px solid var(--border)}
+.bill-footer{padding:10px 16px;display:flex;justify-content:flex-end;align-items:center;gap:20px;background:var(--surface2);border-top:1px solid var(--border)}
+.bill-total{font-size:18px;font-weight:900;color:var(--green)}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:12px;overflow:hidden;border:1.5px solid var(--border)}
+.data-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:var(--surface2);border-bottom:1.5px solid var(--border)}
+.data-table td{padding:11px 14px;font-size:13px;font-weight:700;border-bottom:1px solid var(--border)22}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surface2)88}
+
+/* ── SEARCH / FILTER ── */
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.search-input{background:var(--surface);border:1.5px solid var(--border);border-radius:9px;padding:9px 14px;color:var(--text);font-family:'Nunito';font-size:13px;font-weight:700;outline:none;min-width:200px}
+.search-input:focus{border-color:var(--accent)}
+.filter-select{background:var(--surface);border:1.5px solid var(--border);border-radius:9px;padding:9px 14px;color:var(--text);font-family:'Nunito';font-size:13px;font-weight:700;outline:none}
+.count-badge{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:900;background:var(--surface2);border:1.5px solid var(--border);color:var(--muted)}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:60px 20px;color:var(--muted);font-weight:800;font-size:14px}
+
+/* ── EDIT LOG CARD ── */
+.editlog-card{background:var(--surface);border:1.5px solid var(--purple)44;border-radius:12px;overflow:hidden;margin-bottom:12px}
+.editlog-header{padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:var(--purple)08;border-bottom:1px solid var(--purple)22}
+.totals-bar{padding:8px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;gap:20px;font-size:12px;font-weight:700}
+
+/* ── SHIFT CARD ── */
+.shift-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.shift-card.active-shift{border-color:var(--green)66;box-shadow:0 0 20px var(--green)15}
+.shift-header{padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--border)}
+
+/* ── REPORT ── */
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:640px){.report-grid{grid-template-columns:1fr}}
+.report-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px}
+.report-card h3{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.report-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)33;font-size:13px;font-weight:700}
+.report-row:last-child{border-bottom:none}
+
+/* ── LOADING ── */
+.spinner{display:inline-block;width:18px;height:18px;border:2.5px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast-msg{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:12px 18px;font-size:13px;font-weight:800;animation:slideIn .2s ease;max-width:320px}
+.toast-msg.ok{border-color:var(--green)66;color:var(--green)}
+.toast-msg.err{border-color:var(--red)66;color:var(--red)}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+
+/* ── MENU GRID ── */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.menu-item-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.menu-item-name{font-weight:900;font-size:14px}
+.menu-item-cat{font-size:11px;color:var(--muted);font-weight:700}
+.menu-item-price{font-family:'Bebas Neue';font-size:22px;color:var(--green)}
+
+/* ── CASHIER CARD ── */
+.cashier-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:14px}
+.cashier-avatar{width:44px;height:44px;border-radius:50%;background:var(--accent)22;border:2px solid var(--accent)55;display:flex;align-items:center;justify-content:center;font-size:20px}
+.cashier-name{font-weight:900;font-size:15px}
+.cashier-meta{font-size:12px;color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN SCREEN ══════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">Fork <span>&</span> Flame</div>
+    <div class="login-sub">Owner Dashboard</div>
+    <input type="email" id="loginEmail" placeholder="Your email address" autocomplete="email">
+    <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+    <button class="login-btn" onclick="doLogin()">🔐 Sign In</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">F&F <span>ADMIN</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+      <button class="nav-tab" onclick="switchTab('records')">🧾 Records</button>
+      <button class="nav-tab" onclick="switchTab('editlogs')">✏️ Edit Logs</button>
+      <button class="nav-tab" onclick="switchTab('expenses')">💸 Expenses</button>
+      <button class="nav-tab" onclick="switchTab('reports')">📈 Reports</button>
+      <button class="nav-tab" onclick="switchTab('shifts')">🕐 Shifts</button>
+      <button class="nav-tab" onclick="switchTab('menu')">🍕 Menu</button>
+      <button class="nav-tab" onclick="switchTab('cashiers')">👥 Cashiers</button>
+    </div>
+    <div class="topbar-right">
+      <div class="sync-badge" id="syncBadge" onclick="manualSync()">☁️ Live</div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="view active" id="view-dashboard">
+    <div style="margin-bottom:20px">
+      <div style="font-family:'Bebas Neue';font-size:28px;letter-spacing:2px">Good <span id="greeting-word" style="color:var(--accent2)">Morning</span> 👋</div>
+      <div style="color:var(--muted);font-size:13px;font-weight:700" id="dash-date-str"></div>
+    </div>
+    <div class="period-bar">
+      <button class="period-btn active" onclick="dashPeriod('today',this)">Today</button>
+      <button class="period-btn" onclick="dashPeriod('week',this)">This Week</button>
+      <button class="period-btn" onclick="dashPeriod('month',this)">This Month</button>
+      <button class="period-btn" onclick="dashPeriod('all',this)">All Time</button>
+    </div>
+    <div class="stat-grid" id="dash-stats"></div>
+    <div style="font-weight:900;font-size:14px;margin-bottom:12px;color:var(--muted)">RECENT BILLS</div>
+    <div class="bills-list" id="dash-recent"></div>
+  </div>
+
+  <!-- RECORDS -->
+  <div class="view" id="view-records">
+    <div class="period-bar">
+      <button class="period-btn active" onclick="recPeriod('today',this)">Today</button>
+      <button class="period-btn" onclick="recPeriod('week',this)">This Week</button>
+      <button class="period-btn" onclick="recPeriod('month',this)">This Month</button>
+      <button class="period-btn" onclick="recPeriod('year',this)">This Year</button>
+      <button class="period-btn" onclick="recPeriod('all',this)">All Time</button>
+      <input type="date" class="date-input" id="rec-from">
+      <input type="date" class="date-input" id="rec-to">
+      <button class="apply-btn" onclick="recPeriod('custom',null)">Apply</button>
+    </div>
+    <div class="filter-bar">
+      <input class="search-input" id="rec-search" placeholder="🔍 Bill # or customer..." oninput="renderRecords()">
+      <select class="filter-select" id="rec-type" onchange="renderRecords()">
+        <option value="">All Types</option>
+        <option>Dine-In</option><option>Takeaway</option><option>Delivery</option>
+      </select>
+      <span class="count-badge" id="rec-count">0 bills</span>
+    </div>
+    <div id="rec-body" class="bills-list"></div>
+  </div>
+
+  <!-- EDIT LOGS -->
+  <div class="view" id="view-editlogs">
+    <div class="period-bar">
+      <button class="period-btn active" onclick="elPeriod('today',this)">Today</button>
+      <button class="period-btn" onclick="elPeriod('week',this)">This Week</button>
+      <button class="period-btn" onclick="elPeriod('month',this)">This Month</button>
+      <button class="period-btn" onclick="elPeriod('all',this)">All Time</button>
+    </div>
+    <div class="filter-bar">
+      <input class="search-input" id="el-search" placeholder="🔍 Bill # or customer..." oninput="renderEditLogs()">
+      <span class="count-badge" id="el-count">0 edits</span>
+    </div>
+    <div id="el-body"></div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div class="view" id="view-expenses">
+    <div class="period-bar">
+      <button class="period-btn active" onclick="expPeriod('today',this)">Today</button>
+      <button class="period-btn" onclick="expPeriod('week',this)">This Week</button>
+      <button class="period-btn" onclick="expPeriod('month',this)">This Month</button>
+      <button class="period-btn" onclick="expPeriod('all',this)">All Time</button>
+      <input type="date" class="date-input" id="exp-from">
+      <input type="date" class="date-input" id="exp-to">
+      <button class="apply-btn" onclick="expPeriod('custom',null)">Apply</button>
+    </div>
+    <div class="stat-grid" id="exp-stats"></div>
+    <table class="data-table">
+      <thead><tr>
+        <th>Title</th><th>Amount</th><th>Category</th><th>Note</th><th>Date</th>
+      </tr></thead>
+      <tbody id="exp-body"></tbody>
+    </table>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="view" id="view-reports">
+    <div class="period-bar">
+      <button class="period-btn active" onclick="rpPeriod('today',this)">Today</button>
+      <button class="period-btn" onclick="rpPeriod('week',this)">This Week</button>
+      <button class="period-btn" onclick="rpPeriod('month',this)">This Month</button>
+      <button class="period-btn" onclick="rpPeriod('year',this)">This Year</button>
+      <button class="period-btn" onclick="rpPeriod('all',this)">All Time</button>
+      <input type="date" class="date-input" id="rp-from">
+      <input type="date" class="date-input" id="rp-to">
+      <button class="apply-btn" onclick="rpPeriod('custom',null)">Apply</button>
+    </div>
+    <div id="rp-body"></div>
+  </div>
+
+  <!-- SHIFTS -->
+  <div class="view" id="view-shifts">
+    <div class="filter-bar" style="margin-bottom:20px">
+      <input type="date" class="date-input" id="sh-date">
+      <button class="apply-btn" onclick="loadShifts()">Load</button>
+      <button class="apply-btn" style="background:var(--surface2);color:var(--text);border:1.5px solid var(--border)" onclick="shToday()">Today</button>
+    </div>
+    <div id="sh-body"></div>
+  </div>
+
+  <!-- MENU -->
+  <div class="view" id="view-menu">
+    <div class="filter-bar">
+      <input class="search-input" id="menu-search" placeholder="🔍 Search menu..." oninput="renderMenu()">
+      <select class="filter-select" id="menu-cat" onchange="renderMenu()"><option value="">All Categories</option></select>
+      <span class="count-badge" id="menu-count">0 items</span>
+    </div>
+    <div class="menu-grid" id="menu-body"></div>
+  </div>
+
+  <!-- CASHIERS -->
+  <div class="view" id="view-cashiers">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px" id="cashiers-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══════════════ FIREBASE SDK ══════════════ -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, collection, getDocs, query, orderBy, where, limit }
+  from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyACwBIvu9KWOGFPviWhmjlq3u9URHLnXcQ",
+  authDomain:        "white-pizza-castle.firebaseapp.com",
+  projectId:         "white-pizza-castle",
+  storageBucket:     "white-pizza-castle.firebasestorage.app",
+  messagingSenderId: "748478882239",
+  appId:             "1:748478882239:web:b2529942ada21853a0410a"
+};
+
+const fbApp = initializeApp(FIREBASE_CONFIG);
+const auth  = getAuth(fbApp);
+const db    = getFirestore(fbApp);
+
+// ── Expose to global scope ─────────────────────────────────────────────────
+window._fbAuth = auth;
+window._fbDb   = db;
+window._fbSDK  = { collection, getDocs, query, orderBy, where, limit, signInWithEmailAndPassword, signOut };
+
+// ── Auth state ─────────────────────────────────────────────────────────────
+onAuthStateChanged(auth, user => {
+  if (user) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    window._currentUser = user;
+    initApp();
+  } else {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+});
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+//  APP STATE
+// ══════════════════════════════════════════════════════════════════════════════
+const CUR = 'Rs.';
+let allBills = [], allExpenses = [], allShifts = [], allEditLogs = [], allMenu = [], allCashiers = [];
+let recFilter = {}, elFilter = {}, expFilter = {}, rpFilter = {}, dashFilter = {};
+
+// ── Date helpers ──────────────────────────────────────────────────────────────
+function getBusinessDate(d) {
+  const t = d ? new Date(d) : new Date();
+  if (t.getHours() < 4) t.setDate(t.getDate() - 1);
+  const y = t.getFullYear(), m = String(t.getMonth()+1).padStart(2,'0'), day = String(t.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function todayFilter()  { return { date: getBusinessDate() }; }
+function weekFilter()   { const n=new Date(),f=new Date(n); f.setDate(f.getDate()-6); return {from:f.toISOString().slice(0,10)+'T00:00:00', to:n.toISOString()}; }
+function monthFilter()  { const n=new Date(); return {from:new Date(n.getFullYear(),n.getMonth(),1).toISOString(), to:n.toISOString()}; }
+function yearFilter()   { const n=new Date(); return {from:new Date(n.getFullYear(),0,1).toISOString(), to:n.toISOString()}; }
+
+function inRange(dateStr, filter) {
+  if (!filter || !Object.keys(filter).length) return true;
+  const d = new Date(dateStr);
+  if (filter.date) return getBusinessDate(dateStr) === filter.date;
+  if (filter.from && new Date(filter.from) > d) return false;
+  if (filter.to   && new Date(filter.to)   < d) return false;
+  return true;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = `toast-msg ${type}`;
+  el.textContent = msg;
+  t.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ── Login ─────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+  try {
+    await window._fbSDK.signInWithEmailAndPassword(window._fbAuth, email, pass);
+  } catch(e) {
+    errEl.textContent = '❌ ' + (e.code === 'auth/invalid-credential' ? 'Wrong email or password' : e.message);
+    errEl.style.display = 'block';
+  }
+}
+window.doLogin = doLogin;
+
+async function doLogout() {
+  await window._fbSDK.signOut(window._fbAuth);
+}
+window.doLogout = doLogout;
+
+// ── Init app ──────────────────────────────────────────────────────────────────
+async function initApp() {
+  const h = new Date().getHours();
+  document.getElementById('greeting-word').textContent = h<12?'Morning':h<17?'Afternoon':'Evening';
+  document.getElementById('dash-date-str').textContent = new Date().toLocaleDateString('en-PK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('sh-date').value = getBusinessDate();
+  await loadAllData();
+  renderDashboard();
+}
+
+// ── Load all data from Firestore ──────────────────────────────────────────────
+async function loadAllData() {
+  const badge = document.getElementById('syncBadge');
+  badge.className = 'sync-badge syncing';
+  badge.textContent = '⏳ Loading...';
+  try {
+    const { collection, getDocs } = window._fbSDK;
+    const db = window._fbDb;
+    const [b,e,s,el,m,c] = await Promise.all([
+      getDocs(collection(db,'bills')),
+      getDocs(collection(db,'expenses')),
+      getDocs(collection(db,'shifts')),
+      getDocs(collection(db,'edit_logs')),
+      getDocs(collection(db,'menu')),
+      getDocs(collection(db,'cashiers')),
+    ]);
+    allBills     = b.docs.map(d=>d.data()).sort((a,z)=>new Date(z.created_at)-new Date(a.created_at));
+    allExpenses  = e.docs.map(d=>d.data()).sort((a,z)=>new Date(z.created_at)-new Date(a.created_at));
+    allShifts    = s.docs.map(d=>d.data()).sort((a,z)=>new Date(z.start_time)-new Date(a.start_time));
+    allEditLogs  = el.docs.map(d=>d.data()).sort((a,z)=>new Date(z.edited_at||z.saved_at)-new Date(a.edited_at||a.saved_at));
+    allMenu      = m.docs.map(d=>d.data());
+    allCashiers  = c.docs.map(d=>d.data());
+    badge.className = 'sync-badge';
+    badge.textContent = '☁️ Live · ' + new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+    toast('✅ Data loaded from cloud','ok');
+  } catch(e) {
+    badge.className = 'sync-badge';
+    badge.textContent = '⚠️ Error';
+    toast('❌ Load failed: '+e.message,'err');
+  }
+}
+
+async function manualSync() {
+  await loadAllData();
+  renderCurrentTab();
+}
+window.manualSync = manualSync;
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+let currentTab = 'dashboard';
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  renderCurrentTab();
+}
+window.switchTab = switchTab;
+
+function renderCurrentTab() {
+  if (currentTab==='dashboard') renderDashboard();
+  else if (currentTab==='records')  { recFilter=todayFilter(); renderRecords(); }
+  else if (currentTab==='editlogs') { elFilter=todayFilter();  renderEditLogs(); }
+  else if (currentTab==='expenses') { expFilter=todayFilter(); renderExpenses(); }
+  else if (currentTab==='reports')  { rpFilter=todayFilter();  renderReports(); }
+  else if (currentTab==='shifts')   loadShifts();
+  else if (currentTab==='menu')     renderMenu();
+  else if (currentTab==='cashiers') renderCashiers();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════════════════════════════════════
+function dashPeriod(p, btn) {
+  document.querySelectorAll('#view-dashboard .period-btn').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  if(p==='today') dashFilter=todayFilter();
+  else if(p==='week')  dashFilter=weekFilter();
+  else if(p==='month') dashFilter=monthFilter();
+  else dashFilter={};
+  renderDashboard();
+}
+window.dashPeriod = dashPeriod;
+
+function renderDashboard() {
+  const bills    = allBills.filter(b=>inRange(b.created_at,dashFilter) && b.status!=='cancelled');
+  const allB     = allBills.filter(b=>inRange(b.created_at,dashFilter));
+  const cancelled= allB.filter(b=>b.status==='cancelled').length;
+  const rev      = bills.reduce((s,b)=>s+(b.total||0),0);
+  const disc     = bills.reduce((s,b)=>s+(b.discount||0),0);
+  const avg      = bills.length ? Math.round(rev/bills.length) : 0;
+  const expenses = allExpenses.filter(e=>inRange(e.created_at,dashFilter)).reduce((s,e)=>s+(e.amount||0),0);
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Bills</div><div class="stat-val amber">${bills.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-val green">${CUR} ${rev.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Discount Given</div><div class="stat-val red">${CUR} ${disc.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Avg Bill</div><div class="stat-val blue">${CUR} ${avg.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Expenses</div><div class="stat-val red">${CUR} ${expenses.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Net Profit</div><div class="stat-val purple">${CUR} ${(rev-expenses).toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Cancelled</div><div class="stat-val red">${cancelled}</div></div>
+  `;
+
+  const recent = allBills.filter(b=>inRange(b.created_at,dashFilter)).slice(0,10);
+  document.getElementById('dash-recent').innerHTML = recent.length
+    ? recent.map(billCardHTML).join('')
+    : '<div class="empty">No bills in this period</div>';
+}
+window.dashPeriod = dashPeriod;
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  RECORDS
+// ══════════════════════════════════════════════════════════════════════════════
+function recPeriod(p, btn) {
+  document.querySelectorAll('#view-records .period-btn').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  if(p==='today') recFilter=todayFilter();
+  else if(p==='week')  recFilter=weekFilter();
+  else if(p==='month') recFilter=monthFilter();
+  else if(p==='year')  recFilter=yearFilter();
+  else if(p==='all')   recFilter={};
+  else { recFilter={from:document.getElementById('rec-from').value+'T00:00:00',to:document.getElementById('rec-to').value+'T23:59:59'}; }
+  renderRecords();
+}
+window.recPeriod = recPeriod;
+
+function renderRecords() {
+  const search  = (document.getElementById('rec-search')?.value||'').toLowerCase();
+  const typeVal = document.getElementById('rec-type')?.value||'';
+  let filtered  = allBills.filter(b=>inRange(b.created_at,recFilter));
+  if(typeVal) filtered=filtered.filter(b=>(b.order_type||b.type)===typeVal);
+  if(search)  filtered=filtered.filter(b=>(b.bill_no||'').toLowerCase().includes(search)||(b.customer||'').toLowerCase().includes(search));
+  document.getElementById('rec-count').textContent = `${filtered.length} bill${filtered.length!==1?'s':''}`;
+  document.getElementById('rec-body').innerHTML = filtered.length ? filtered.map(billCardHTML).join('') : '<div class="empty">No bills found</div>';
+}
+window.renderRecords = renderRecords;
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  EDIT LOGS
+// ══════════════════════════════════════════════════════════════════════════════
+function elPeriod(p,btn) {
+  document.querySelectorAll('#view-editlogs .period-btn').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  if(p==='today') elFilter=todayFilter();
+  else if(p==='week')  elFilter=weekFilter();
+  else if(p==='month') elFilter=monthFilter();
+  else elFilter={};
+  renderEditLogs();
+}
+window.elPeriod = elPeriod;
+
+function renderEditLogs() {
+  const search   = (document.getElementById('el-search')?.value||'').toLowerCase();
+  let filtered   = allEditLogs.filter(l=>inRange(l.edited_at||l.saved_at,elFilter));
+  if(search) filtered=filtered.filter(l=>(l.bill_no||'').toLowerCase().includes(search)||(l.customer||'').toLowerCase().includes(search));
+  document.getElementById('el-count').textContent = `${filtered.length} edit${filtered.length!==1?'s':''}`;
+  document.getElementById('el-body').innerHTML = filtered.length ? filtered.map(editLogCardHTML).join('') : '<div class="empty">No edit records found</div>';
+}
+window.renderEditLogs = renderEditLogs;
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  EXPENSES
+// ══════════════════════════════════════════════════════════════════════════════
+function expPeriod(p,btn) {
+  document.querySelectorAll('#view-expenses .period-btn').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  if(p==='today') expFilter=todayFilter();
+  else if(p==='week')  expFilter=weekFilter();
+  else if(p==='month') expFilter=monthFilter();
+  else if(p==='all')   expFilter={};
+  else { expFilter={from:document.getElementById('exp-from').value+'T00:00:00',to:document.getElementById('exp-to').value+'T23:59:59'}; }
+  renderExpenses();
+}
+window.expPeriod = expPeriod;
+
+function renderExpenses() {
+  const filtered = allExpenses.filter(e=>inRange(e.created_at,expFilter));
+  const total    = filtered.reduce((s,e)=>s+(e.amount||0),0);
+  document.getElementById('exp-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Expenses</div><div class="stat-val red">${CUR} ${total.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Entries</div><div class="stat-val amber">${filtered.length}</div></div>
+  `;
+  document.getElementById('exp-body').innerHTML = filtered.length
+    ? filtered.map(e=>`<tr>
+        <td style="font-weight:800">${e.title||'—'}</td>
+        <td style="color:var(--red);font-weight:900">${CUR} ${(e.amount||0).toLocaleString()}</td>
+        <td><span style="background:var(--surface2);padding:3px 8px;border-radius:6px;font-size:12px">${e.category||'—'}</span></td>
+        <td style="color:var(--muted)">${e.note||'—'}</td>
+        <td style="color:var(--muted)">${fmtDate(e.created_at)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No expenses found</td></tr>';
+}
+window.renderExpenses = renderExpenses;
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  REPORTS
+// ══════════════════════════════════════════════════════════════════════════════
+function rpPeriod(p,btn) {
+  document.querySelectorAll('#view-reports .period-btn').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  if(p==='today') rpFilter=todayFilter();
+  else if(p==='week')  rpFilter=weekFilter();
+  else if(p==='month') rpFilter=monthFilter();
+  else if(p==='year')  rpFilter=yearFilter();
+  else if(p==='all')   rpFilter={};
+  else { rpFilter={from:document.getElementById('rp-from').value+'T00:00:00',to:document.getElementById('rp-to').value+'T23:59:59'}; }
+  renderReports();
+}
+window.rpPeriod = rpPeriod;
+
+function renderReports() {
+  const bills    = allBills.filter(b=>inRange(b.created_at,rpFilter) && b.status!=='cancelled');
+  const allB     = allBills.filter(b=>inRange(b.created_at,rpFilter));
+  const expenses = allExpenses.filter(e=>inRange(e.created_at,rpFilter));
+  const rev      = bills.reduce((s,b)=>s+(b.total||0),0);
+  const sub      = bills.reduce((s,b)=>s+(b.subtotal||b.total||0),0);
+  const disc     = bills.reduce((s,b)=>s+(b.discount||0),0);
+  const expTotal = expenses.reduce((s,e)=>s+(e.amount||0),0);
+  const avg      = bills.length ? Math.round(rev/bills.length) : 0;
+  const cancelled= allB.filter(b=>b.status==='cancelled').length;
+
+  // By type
+  const byType = {};
+  bills.forEach(b=>{ const t=b.order_type||b.type||'Unknown'; byType[t]=(byType[t]||0)+1; });
+
+  // Top items
+  const itemCount = {};
+  bills.forEach(b=>(b.items||[]).forEach(i=>{ const k=i.name||'?'; itemCount[k]=(itemCount[k]||0)+(i.qty||1); }));
+  const topItems = Object.entries(itemCount).sort((a,b)=>b[1]-a[1]).slice(0,8);
+
+  // Top cashiers
+  const byCashier = {};
+  bills.forEach(b=>{ const k=b.cashier_name||'Unknown'; byCashier[k]=(byCashier[k]||0)+(b.total||0); });
+  const topCashiers = Object.entries(byCashier).sort((a,b)=>b[1]-a[1]);
+
+  document.getElementById('rp-body').innerHTML = `
+    <div class="stat-grid" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-val green">${CUR} ${rev.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Expenses</div><div class="stat-val red">${CUR} ${expTotal.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">Net Profit</div><div class="stat-val purple">${CUR} ${(rev-expTotal).toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">Bills</div><div class="stat-val amber">${bills.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Bill</div><div class="stat-val blue">${CUR} ${avg.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">Discount Given</div><div class="stat-val red">${CUR} ${disc.toLocaleString()}</div></div>
+    </div>
+    <div class="report-grid">
+      <div class="report-card">
+        <h3>Sales Breakdown</h3>
+        <div class="report-row"><span>Gross Sales</span><span style="color:var(--green)">${CUR} ${sub.toLocaleString()}</span></div>
+        <div class="report-row"><span>Discounts</span><span style="color:var(--red)">- ${CUR} ${disc.toLocaleString()}</span></div>
+        <div class="report-row"><span style="font-weight:900">Net Revenue</span><span style="color:var(--green);font-family:'Bebas Neue';font-size:18px">${CUR} ${rev.toLocaleString()}</span></div>
+        <div class="report-row"><span>Expenses</span><span style="color:var(--red)">- ${CUR} ${expTotal.toLocaleString()}</span></div>
+        <div class="report-row"><span style="font-weight:900">Net Profit</span><span style="color:var(--purple);font-family:'Bebas Neue';font-size:18px">${CUR} ${(rev-expTotal).toLocaleString()}</span></div>
+        <div class="report-row"><span>Cancelled Bills</span><span style="color:var(--red)">${cancelled}</span></div>
+      </div>
+      <div class="report-card">
+        <h3>By Order Type</h3>
+        ${Object.entries(byType).map(([t,c])=>`<div class="report-row"><span>${t}</span><span style="color:var(--accent)">${c} bills</span></div>`).join('')||'<div style="color:var(--muted);font-size:13px">No data</div>'}
+      </div>
+      <div class="report-card">
+        <h3>Top Selling Items</h3>
+        ${topItems.map(([n,q])=>`<div class="report-row"><span>${n}</span><span style="color:var(--accent2)">${q}x</span></div>`).join('')||'<div style="color:var(--muted);font-size:13px">No data</div>'}
+      </div>
+      <div class="report-card">
+        <h3>Revenue by Cashier</h3>
+        ${topCashiers.map(([n,r])=>`<div class="report-row"><span>${n}</span><span style="color:var(--green)">${CUR} ${r.toLocaleString()}</span></div>`).join('')||'<div style="color:var(--muted);font-size:13px">No data</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  SHIFTS
+// ══════════════════════════════════════════════════════════════════════════════
+function shToday() {
+  document.getElementById('sh-date').value = getBusinessDate();
+  loadShifts();
+}
+window.shToday = shToday;
+window.loadShifts = loadShifts;
+
+function loadShifts() {
+  const date = document.getElementById('sh-date').value || getBusinessDate();
+  const shifts = allShifts.filter(s => s.date === date);
+  const body = document.getElementById('sh-body');
+  if (!shifts.length) { body.innerHTML='<div class="empty">No shifts for this date</div>'; return; }
+
+  body.innerHTML = shifts.map(s => {
+    const isActive = !s.end_time;
+    const start  = new Date(s.start_time);
+    const end    = s.end_time ? new Date(s.end_time) : new Date();
+    const dur    = Math.floor((end-start)/60000);
+    const durStr = `${Math.floor(dur/60)}h ${dur%60}m`;
+    const sBills = allBills.filter(b=>b.shift_id===s.id);
+    const rev    = sBills.filter(b=>b.status!=='cancelled').reduce((t,b)=>t+(b.total||0),0);
+    return `
+      <div class="shift-card ${isActive?'active-shift':''}">
+        <div class="shift-header">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div style="font-family:'Bebas Neue';font-size:22px">${s.cashier_name||'Unknown'}</div>
+            ${isActive?`<span class="tag" style="background:var(--green)22;border:1.5px solid var(--green);color:var(--green)">🟢 ACTIVE</span>`:''}
+            <span style="font-size:12px;color:var(--muted);font-weight:700">ID: ${s.id}</span>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;font-weight:800">Started: ${start.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'})}</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700">${isActive?'Still active':'Ended: '+new Date(s.end_time).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'})}</div>
+          </div>
+        </div>
+        <div style="padding:12px 18px;display:flex;gap:24px;flex-wrap:wrap;border-bottom:1px solid var(--border)">
+          <div><div style="font-size:11px;color:var(--muted);font-weight:800">DURATION</div><div style="font-weight:900">${durStr}</div></div>
+          <div><div style="font-size:11px;color:var(--muted);font-weight:800">BILLS</div><div style="font-weight:900;color:var(--accent2)">${sBills.length}</div></div>
+          <div><div style="font-size:11px;color:var(--muted);font-weight:800">REVENUE</div><div style="font-weight:900;color:var(--green)">${CUR} ${rev.toLocaleString()}</div></div>
+        </div>
+        ${sBills.length?`<table class="data-table"><thead><tr><th>#</th><th>Customer</th><th>Type</th><th>Items</th><th>Total</th></tr></thead><tbody>
+          ${sBills.map(b=>`<tr style="${b.status==='cancelled'?'opacity:.5':''}">
+            <td style="font-family:'Bebas Neue';font-size:16px;color:var(--accent2)">#${b.bill_no}</td>
+            <td>${b.customer||'Walk-in'}${b.table_no?` · T${b.table_no}`:''}</td>
+            <td><span class="tag tag-${(b.order_type||b.type||'').toLowerCase().replace('-','')}">${b.order_type||b.type||'—'}</span></td>
+            <td style="color:var(--muted)">${(b.items||[]).map(i=>`${i.qty||1}× ${i.name}`).join(', ').slice(0,50)||'—'}</td>
+            <td style="color:${b.status==='cancelled'?'var(--red)':'var(--green)'};font-weight:900">${b.status==='cancelled'?'CANCELLED':CUR+' '+(b.total||0).toLocaleString()}</td>
+          </tr>`).join('')}
+        </tbody></table>`:''}
+      </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  MENU
+// ══════════════════════════════════════════════════════════════════════════════
+function renderMenu() {
+  const search = (document.getElementById('menu-search')?.value||'').toLowerCase();
+  const cat    = document.getElementById('menu-cat')?.value||'';
+  let filtered = allMenu.filter(i=>i.active!==false);
+  if(cat)    filtered=filtered.filter(i=>i.category===cat);
+  if(search) filtered=filtered.filter(i=>(i.name||'').toLowerCase().includes(search));
+
+  // Populate categories
+  const cats = [...new Set(allMenu.map(i=>i.category||'Uncategorised').filter(Boolean))].sort();
+  const catEl = document.getElementById('menu-cat');
+  if(catEl.options.length<=1) cats.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; catEl.appendChild(o); });
+
+  document.getElementById('menu-count').textContent = `${filtered.length} items`;
+  document.getElementById('menu-body').innerHTML = filtered.length
+    ? filtered.map(i=>`<div class="menu-item-card">
+        <div style="font-size:28px">${i.emoji||'🍕'}</div>
+        <div class="menu-item-name">${i.name||'—'}</div>
+        <div class="menu-item-cat">${i.category||'—'}</div>
+        ${i.variants?.length ? i.variants.map(v=>`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700"><span>${v.label}</span><span style="color:var(--green)">${CUR} ${(v.price||0).toLocaleString()}</span></div>`).join('') : `<div class="menu-item-price">${CUR} ${(i.price||0).toLocaleString()}</div>`}
+      </div>`).join('')
+    : '<div class="empty" style="grid-column:1/-1">No menu items found</div>';
+}
+window.renderMenu = renderMenu;
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  CASHIERS
+// ══════════════════════════════════════════════════════════════════════════════
+function renderCashiers() {
+  document.getElementById('cashiers-body').innerHTML = allCashiers.length
+    ? allCashiers.map(c=>`<div class="cashier-card">
+        <div class="cashier-avatar">👤</div>
+        <div>
+          <div class="cashier-name">${c.name||c.username||'Unknown'}</div>
+          <div class="cashier-meta">@${c.username||'—'} · ${c.role||'Cashier'}</div>
+          <div class="cashier-meta" style="margin-top:4px;color:var(--accent2)">Bills: ${allBills.filter(b=>b.cashier_id===c.id).length}</div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">No cashiers found</div>';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  SHARED RENDERERS
+// ══════════════════════════════════════════════════════════════════════════════
+function billCardHTML(b) {
+  const type    = b.order_type||b.type||'';
+  const tagCls  = type==='Dine-In'?'tag-dinein':type==='Takeaway'?'tag-takeaway':'tag-delivery';
+  const dt      = new Date(b.created_at||b.date);
+  const cancelled = b.status==='cancelled';
+  const items   = (b.items||[]).map(i=>`${i.qty||1}× ${i.name||'?'}${i.variant?' ('+i.variant+')':''}`).join(' · ');
+  return `<div class="bill-card" style="${cancelled?'opacity:.6':''}">
+    <div class="bill-header">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="bill-no">#${b.bill_no}</div>
+        <span class="tag ${cancelled?'tag-cancelled':tagCls}">${cancelled?'CANCELLED':type}</span>
+        ${b.table_no?`<span class="tag tag-table">T${b.table_no}</span>`:''}
+        <span style="font-size:13px;font-weight:800">👤 ${b.customer||'Walk-in'}</span>
+        ${b.cashier_name?`<span style="font-size:11px;color:var(--muted);font-weight:700">by ${b.cashier_name}</span>`:''}
+      </div>
+      <div class="bill-time">
+        <div>${dt.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'})}</div>
+        <div>${dt.toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'})}</div>
+      </div>
+    </div>
+    ${items?`<div class="bill-items">${items.slice(0,120)}${items.length>120?'…':''}</div>`:''}
+    <div class="bill-footer">
+      ${(b.discount||0)>0?`<span style="font-size:12px;color:var(--red)">Discount: -${CUR} ${b.discount.toLocaleString()}</span>`:''}
+      <span class="bill-total">${cancelled?'—':CUR+' '+(b.total||0).toLocaleString()}</span>
+    </div>
+  </div>`;
+}
+
+function editLogCardHTML(l) {
+  const dt       = new Date(l.edited_at||l.saved_at);
+  const prevItems= l.prev_items||[];
+  const newItems = l.items||[];
+  const prevMap  = {}; prevItems.forEach(i=>prevMap[i.id||i.name]=i);
+  const newMap   = {};  newItems.forEach(i=>newMap[i.id||i.name]=i);
+  const removed  = prevItems.filter(i=>!newMap[i.id||i.name]);
+  const added    = newItems.filter(i=>!prevMap[i.id||i.name]);
+  const unchanged= newItems.filter(i=>prevMap[i.id||i.name]&&(i.qty||1)===(prevMap[i.id||i.name]?.qty||0));
+  const isRunOrder = l.log_type==='running_order_edit';
+  const badge = isRunOrder
+    ? `<span class="tag" style="background:var(--accent)22;border:1.5px solid var(--accent);color:var(--accent)">🍽 ORDER UPDATED</span>`
+    : `<span class="tag" style="background:var(--purple)22;border:1.5px solid var(--purple);color:var(--purple)">✏️ EDITED</span>`;
+  return `<div class="editlog-card">
+    <div class="editlog-header">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="font-family:'Bebas Neue';font-size:22px;color:var(--accent2)">Bill #${l.original_no||l.bill_no}</div>
+        ${badge}
+        <span style="font-size:12px;font-weight:800">👤 ${l.customer||'Walk-in'}</span>
+        ${l.cashier_name?`<span style="font-size:11px;color:var(--muted);font-weight:700">by ${l.cashier_name}</span>`:''}
+      </div>
+      <div style="text-align:right;font-size:12px;font-weight:800">
+        ${dt.toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'})}<br>
+        <span style="color:var(--muted)">${dt.toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'})}</span>
+      </div>
+    </div>
+    <div class="totals-bar">
+      <span>Before: <strong style="color:var(--red)">${CUR} ${(l.prev_total||0).toLocaleString()}</strong></span>
+      <span>→</span>
+      <span>After: <strong style="color:var(--green)">${CUR} ${(l.total||0).toLocaleString()}</strong></span>
+      <span style="color:var(--muted)">Diff: <strong style="color:${(l.total||0)-(l.prev_total||0)>=0?'var(--green)':'var(--red)'}">${(l.total||0)-(l.prev_total||0)>=0?'+':''}${CUR} ${((l.total||0)-(l.prev_total||0)).toLocaleString()}</strong></span>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+      <tbody>
+        ${removed.map(i=>`<tr style="background:var(--red)0a;opacity:.7;text-decoration:line-through"><td>❌ ${i.emoji||''} ${i.name}</td><td>${i.qty||1}</td><td>${CUR} ${(i.price||0).toLocaleString()}</td><td>${CUR} ${((i.price||0)*(i.qty||1)).toLocaleString()}</td></tr>`).join('')}
+        ${unchanged.map(i=>`<tr><td>${i.emoji||''} ${i.name}</td><td>${i.qty||1}</td><td>${CUR} ${(i.price||0).toLocaleString()}</td><td>${CUR} ${((i.price||0)*(i.qty||1)).toLocaleString()}</td></tr>`).join('')}
+        ${added.map(i=>`<tr style="background:var(--green)0a"><td>➕ ${i.emoji||''} ${i.name}</td><td>${i.qty||1}</td><td>${CUR} ${(i.price||0).toLocaleString()}</td><td>${CUR} ${((i.price||0)*(i.qty||1)).toLocaleString()}</td></tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function fmtDate(iso) {
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-PK',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => { if(e.key==='Enter' && document.getElementById('loginScreen').style.display!=='none') doLogin(); });
+
+// Init dashboard filter
+dashFilter = todayFilter();
+</script>
+</body>
+</html>
